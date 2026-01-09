@@ -23,12 +23,17 @@ package com.alibaba.nacos.api.remote.response;
  * @version $Id: ResponseCode.java, v 0.1 2020年07月14日 2:04 PM liuzunfei Exp $
  */
 public enum ResponseCode {
-    
+
     /**
      * Request success.
      */
     SUCCESS(200, "Response ok"),
-    
+
+    /**
+     * Client request error, should not retry.
+     */
+    BAD_REQUEST(400, "Bad request"),
+
     /**
      * Request failed.
      */

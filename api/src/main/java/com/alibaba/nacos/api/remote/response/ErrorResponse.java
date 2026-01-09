@@ -37,9 +37,10 @@ public class ErrorResponse extends Response {
     public static Response build(int errorCode, String msg) {
         ErrorResponse response = new ErrorResponse();
         response.setErrorInfo(errorCode, msg);
+        response.setResultCode(isClientError(errorCode) ? ResponseCode.BAD_REQUEST.getCode() : ResponseCode.FAIL.getCode());
         return response;
     }
-    
+
     /**
      * build an error response.
      *
@@ -57,8 +58,19 @@ public class ErrorResponse extends Response {
         }
         ErrorResponse response = new ErrorResponse();
         response.setErrorInfo(errorCode, exception.getMessage());
-        response.setResultCode(errorCode);
+        response.setResultCode(isClientError(errorCode) ? ResponseCode.BAD_REQUEST.getCode() : ResponseCode.FAIL.getCode());
         return response;
     }
-    
+
+    /**
+     * Check if the error code indicates a client error (4xx range).
+     * Client errors should not be retried by SDK clients.
+     *
+     * @param errorCode the error code to check
+     * @return true if it's a client error (4xx), false otherwise
+     */
+    private static boolean isClientError(int errorCode) {
+        return errorCode >= 400 && errorCode < 500;
+    }
+
 }

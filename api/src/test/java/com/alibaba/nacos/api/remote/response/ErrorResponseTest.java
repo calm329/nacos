@@ -66,12 +66,49 @@ class ErrorResponseTest {
         int errCode = 500;
         String errMsg = "nacos runtime exception msg";
         NacosRuntimeException nacosRuntimeException = new NacosRuntimeException(errCode, errMsg);
-        
+
         Response response = ErrorResponse.build(nacosRuntimeException);
-        
+
         assertEquals(errCode, response.getErrorCode());
         assertEquals(errCode, response.getResultCode());
         assertEquals("errCode: " + errCode + ", errMsg: " + errMsg + " ", response.getMessage());
     }
-    
+
+    @Test
+    void testBuildWithClientErrorCode() {
+        int errorCode = NacosException.INVALID_PARAM;
+        String msg = "invalid param";
+
+        Response response = ErrorResponse.build(errorCode, msg);
+
+        assertEquals(errorCode, response.getErrorCode());
+        assertEquals(ResponseCode.BAD_REQUEST.getCode(), response.getResultCode());
+        assertEquals(msg, response.getMessage());
+    }
+
+    @Test
+    void testBuildWithClientErrorCode403() {
+        int errorCode = NacosException.NO_RIGHT;
+        String msg = "no right";
+
+        Response response = ErrorResponse.build(errorCode, msg);
+
+        assertEquals(errorCode, response.getErrorCode());
+        assertEquals(ResponseCode.BAD_REQUEST.getCode(), response.getResultCode());
+        assertEquals(msg, response.getMessage());
+    }
+
+    @Test
+    void testBuildWithNacosExceptionClientError() {
+        int errCode = NacosException.INVALID_PARAM;
+        String errMsg = "param invalid";
+        NacosException nacosException = new NacosException(errCode, errMsg);
+
+        Response response = ErrorResponse.build(nacosException);
+
+        assertEquals(errCode, response.getErrorCode());
+        assertEquals(ResponseCode.BAD_REQUEST.getCode(), response.getResultCode());
+        assertEquals(errMsg, response.getMessage());
+    }
+
 }
